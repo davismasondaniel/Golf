@@ -629,29 +629,39 @@ function loadAnimDict( dict )
     end
 end
 
+local ballCamActive = false
+
 function ballCam()
 	ballcam = CreateCam("DEFAULT_SCRIPTED_CAMERA", true)
 	--AttachCamToEntity(ballcam, mygolfball, -2.0,0.0,-2.0, false)
 	SetCamFov(ballcam, 90.0)
+	ballCamActive = true
 	RenderScriptCams(true, true, 3, 1, 0)
 
 	TriggerEvent("camFollowBall")
 end
 
 function ballCamOff()
+	ballCamActive = false
 	RenderScriptCams(false, false, 0, 1, 0)
-	DestroyCam(ballcam, false)
+	if ballcam and DoesCamExist(ballcam) then
+		DestroyCam(ballcam, false)
+	end
+	ballcam = nil
 end
 
 RegisterNetEvent('camFollowBall')
 AddEventHandler('camFollowBall', function()
-	local timer = 20000
-	while timer > 0 do
-		Wait(5)
-		x,y,z = table.unpack(GetEntityCoords(mygolfball))
-		SetCamCoord(ballcam, x,y-10,z+9)
-		PointCamAtEntity(ballcam, mygolfball, 0.0, 0.0, 0.0, true)
-		timer = timer - 1
+	-- Stop immediately when the shot ends or the camera/entity is removed.
+	-- The previous fixed 20,000-iteration loop could keep running for ~100s.
+	while ballCamActive and ballcam and DoesCamExist(ballcam)
+		and mygolfball and DoesEntityExist(mygolfball) do
+		Wait(0)
+		if ballCamActive and DoesCamExist(ballcam) and DoesEntityExist(mygolfball) then
+			local coords = GetEntityCoords(mygolfball)
+			SetCamCoord(ballcam, coords.x, coords.y - 10.0, coords.z + 9.0)
+			PointCamAtEntity(ballcam, mygolfball, 0.0, 0.0, 0.0, true)
+		end
 	end
 end)
 
