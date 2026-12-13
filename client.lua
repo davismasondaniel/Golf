@@ -55,55 +55,54 @@ holes = {
 }
 
 
--- Ressource main loop
+-- Resource main loop
 CreateThread(function()
-
 	while true do
-		-- Refresh tick
-		Wait(5)
+		local sleep = 500
 
-		if isGolfOpen then 
-			-- DEBUG: Ressource running
-			----citizen.trace("Ressource is running".."\n")
+		if isGolfOpen then
+			local ped = PlayerPedId()
+			local playerLoc = GetEntityCoords(ped)
+			local distanceFromMarker = GetDistanceBetweenCoords(
+				-1369.51, 167.4, 58.01,
+				playerLoc.x, playerLoc.y, playerLoc.z,
+				false
+			)
 
-			-- Marker on ground near hold number 1 to start/stop game
-			DrawMarker(27,-1369.32, 167.24, 57.31, 0, 0, 0, 0, 0, 0, 1.5, 1.5, 10.3, 0, 519, 0, 105, 5.5, 0, 2, 1, 0, 0, 0) 
+			-- Keep the start marker frame-synced only while the player is nearby.
+			if distanceFromMarker < 150.0 then
+				DrawMarker(27, -1369.32, 167.24, 57.31, 0, 0, 0, 0, 0, 0,
+					1.5, 1.5, 10.3, 0, 519, 0, 105, 5.5, 0, 2, 1, 0, 0, 0)
+				sleep = 0
+			end
 
-			-- Player position
-			local playerLoc = GetEntityCoords(GetPlayerPed(-1))
-
-			-- Distance betwyn player and marker 
-			local distanceFromMarker = GetDistanceBetweenCoords(-1369.51, 167.4, 58.01, playerLoc.x,playerLoc.y,playerLoc.z, false)
-
-			-- If player going more than 500 from mark and game runing we stop it
-			if distanceFromMarker > 500 and isGameRunning then
+			-- Preserve the existing 500m auto-end safeguard.
+			if distanceFromMarker > 500.0 and isGameRunning then
 				endGame()
 			end
 
-			-- If player less than 1.5 from mark we ask and listen for start/stop game
+			-- Poll controls every frame only when standing at the start point.
 			if distanceFromMarker < 1.5 then
-			
 				if isGameRunning then
-					-- if game already running
 					displayHelpText("Press ~g~~INPUT_CONTEXT~~s~ to end your golf game.")
 				else
 					displayHelpText("Press ~g~~INPUT_CONTEXT~~s~ to start golfing!")
 				end
+
 				if IsControlJustReleased(1, 38) then
 					if isGameRunning then
-						--citizen.trace("End game".."\n")
 						endGame()
 					else
-						--citizen.trace("Run new game".."\n")	
 						isGameRunning = true
 						newGame()
 					end
 				end
 			end
-		end -- (isGolfOpen)
+		end
+
+		Wait(sleep)
 	end
 end)
-
 function newGame()
 	-- Game loop: partie en cours
 	CreateThread(function()
