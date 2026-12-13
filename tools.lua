@@ -137,6 +137,10 @@ function idleShot()
 	_attachClub()
 	RequestScriptAudioBank("GOLF_I", 0)
 
+	-- Attaching the player to the ball is only needed when the club changes.
+	-- The attachment follows the ball automatically between frames.
+	local attachedClub = nil
+
 	while isPlaying do
 
 		Wait(0)
@@ -199,14 +203,17 @@ function idleShot()
 			_rotateShot(false)
 		end
 
-		if golfclub == 0 then
-			AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.14, -0.62, 0.99, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
-		elseif golfclub == 3 then
-			AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.3, -0.92, 0.99, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
-		elseif golfclub == 2 then
-			AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.38, -0.79, 0.94, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
-		else
-			AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.4, -0.83, 0.94, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
+		if attachedClub ~= golfclub then
+			if golfclub == 0 then
+				AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.14, -0.62, 0.99, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
+			elseif golfclub == 3 then
+				AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.3, -0.92, 0.99, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
+			elseif golfclub == 2 then
+				AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.38, -0.79, 0.94, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
+			else
+				AttachEntityToEntity(GetPlayerPed(-1), mygolfball, 20, 0.4, -0.83, 0.94, 0.0, 0.0, 0.0, false, false, false, false, 1, true)
+			end
+			attachedClub = golfclub
 		end
 		if (IsControlJustReleased(1, 38)) then
 			if golfclub == 0 then
