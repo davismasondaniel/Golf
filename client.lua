@@ -400,12 +400,22 @@ AddEventHandler('beginGolfHud', function()
 end)
 
 function startGolfHud()
+	-- Keep HUD drawing frame-synced, but refresh the distance only four times
+	-- per second to avoid repeated entity/coordinate natives every frame.
+	local lastDistanceUpdate = 0
+	local cachedDistance = 0
+
 	while isGameRunning do
 		Wait(0)
     -- x, y, width, height
 		DrawRect(0.115,0.39,0.2,0.45,0,0,0,140) -- game info
 		if golfhole ~= 0 then
-			local distance = math.ceil(GetDistanceBetweenCoords(GetEntityCoords(mygolfball), holes[golfHole]["x2"],holes[golfHole]["y2"],holes[golfHole]["z2"], true))
+			local now = GetGameTimer()
+			if now - lastDistanceUpdate >= 250 and mygolfball and DoesEntityExist(mygolfball) then
+				cachedDistance = math.ceil(GetDistanceBetweenCoords(GetEntityCoords(mygolfball), holes[golfHole]["x2"],holes[golfHole]["y2"],holes[golfHole]["z2"], true))
+				lastDistanceUpdate = now
+			end
+			local distance = cachedDistance
 			--drawGolfTxt(0.9193, 1.391, 1.0,1.0,0.4, "~s~" .. golfstrokes .. "~r~ - ~s~" .. totalgolfstrokes .. "~r~ - ~s~" .. clubname .. "~r~ - ~s~" .. distance .. " m", 255, 255, 255, 255)
 			
 
