@@ -16,3 +16,10 @@ https://forum.cfx.re/t/koil-golf-updated-12-8/57957/
 **Alberto's Update:**
 
 https://forum.cfx.re/t/koil-golf-updated-12-8/57957/33
+
+
+## Usage
+
+- Use `/golfstart` to start a golf session.
+- Use `/golfstart` again to end the active session.
+- The resource does not run an idle marker-detection thread. Gameplay loops are started only when a session begins.
