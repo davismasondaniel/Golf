@@ -55,54 +55,22 @@ holes = {
 }
 
 
--- Resource main loop
-CreateThread(function()
-	while true do
-		local sleep = 500
-
-		if isGolfOpen then
-			local ped = PlayerPedId()
-			local playerLoc = GetEntityCoords(ped)
-			local distanceFromMarker = GetDistanceBetweenCoords(
-				-1369.51, 167.4, 58.01,
-				playerLoc.x, playerLoc.y, playerLoc.z,
-				false
-			)
-
-			-- Keep the start marker frame-synced only while the player is nearby.
-			if distanceFromMarker < 150.0 then
-				DrawMarker(27, -1369.32, 167.24, 57.31, 0, 0, 0, 0, 0, 0,
-					1.5, 1.5, 10.3, 0, 519, 0, 105, 5.5, 0, 2, 1, 0, 0, 0)
-				sleep = 0
-			end
-
-			-- Preserve the existing 500m auto-end safeguard.
-			if distanceFromMarker > 500.0 and isGameRunning then
-				endGame()
-			end
-
-			-- Poll controls every frame only when standing at the start point.
-			if distanceFromMarker < 1.5 then
-				if isGameRunning then
-					displayHelpText("Press ~g~~INPUT_CONTEXT~~s~ to end your golf game.")
-				else
-					displayHelpText("Press ~g~~INPUT_CONTEXT~~s~ to start golfing!")
-				end
-
-				if IsControlJustReleased(1, 38) then
-					if isGameRunning then
-						endGame()
-					else
-						isGameRunning = true
-						newGame()
-					end
-				end
-			end
-		end
-
-		Wait(sleep)
+-- No idle polling thread: start and stop golf explicitly with /golfstart.
+RegisterCommand("golfstart", function()
+	if isGameRunning then
+		endGame()
+		return
 	end
-end)
+
+	if not isGolfOpen then
+		TriggerEvent("customNotification", "Golf is currently unavailable.")
+		return
+	end
+
+	isGameRunning = true
+	newGame()
+end, false)
+
 function newGame()
 	-- Game loop: partie en cours
 	CreateThread(function()
